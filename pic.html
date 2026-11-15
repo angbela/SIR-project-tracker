@@ -85,6 +85,14 @@
             border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 10px 14px; margin-bottom: 18px;
         }
         .table-responsive { width: 100%; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+        /* Export button sitting at the top right, just above the table's header row. */
+        .table-export-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 15px;
+            flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--border-color);
+        }
+        .table-export-bar .section-subtitle { margin: 0; }
+        #exportProjectsXlsxBtn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        #exportProjectsXlsxBtn:disabled { opacity: 0.6; cursor: progress; }
         table { width: 100%; border-collapse: collapse; font-size: 0.86em; }
         th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
         th { background-color: #172033; color: var(--text-muted); font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
@@ -110,11 +118,21 @@
         .workload-initial { font-weight: 600; font-size: 0.85em; min-width: 34px; }
         .workload-item input[type="number"] { width: 62px; padding: 6px; }
         .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        /* The framed option group: same box, same columns and same initial size as the admin
+           page's checklist-group. */
         .lock {
-            display: inline-flex; align-items: center; gap: 6px; font-size: 0.78em;
-            color: var(--text-muted); border: 1px dashed var(--border-color);
-            border-radius: 6px; padding: 8px 12px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;
+            padding: 14px; border: 1px solid var(--border-color); border-radius: 8px;
+            background: var(--bg-color); color: var(--text-color);
         }
+        .lock label {
+            display: flex; align-items: center; gap: 8px; margin: 0;
+            font-size: 0.85em; font-weight: 600; color: var(--text-color);
+        }
+        /* When the group also carries .checklist-group, that class's column rule must not
+           shrink the boxes a second time - one 120px minimum, not a nested grid. */
+        .lock.checklist-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+        .lock.checklist-group label { display: flex; font-size: 0.85em; font-weight: 600; margin: 0; }
         /* ---- Dashboard (identical to the admin page: one block of CSS, copied verbatim) ---- */
         .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
         .kpi-card { background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; }
@@ -130,6 +148,14 @@
         }
         .filter-btn:hover { background-color: #1e293b; color: var(--text-color); }
         .filter-btn.active { background-color: var(--primary); border-color: var(--primary); color: white; }
+
+        /* Table heading with the export button on its right. */
+        .table-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+        .table-heading .heading-text { flex: 1 1 320px; }
+        .table-heading .heading-text h2 { margin-top: 35px; }
+        .table-heading .heading-actions { margin-top: 35px; }
+        #exportWorkloadXlsxBtn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+        #exportWorkloadXlsxBtn:disabled { opacity: 0.6; cursor: progress; }
 
         .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
         .member-card {
@@ -269,7 +295,7 @@
                     </div>
                     <div class="full">
                         <label>PIC (Person in Charge)</label>
-                        <div id="fPicGroup" class="lock" style="display:block; padding:14px;"></div>
+                        <div id="fPicGroup" class="lock checklist-group"></div>
                     </div>
                     <div class="full">
                         <label>Workload (1-5 per PIC initial)</label>
@@ -297,6 +323,10 @@
             </div>
 
             <div class="table-responsive">
+                <div class="table-export-bar">
+                    <span class="section-subtitle">Click a column to sort · the export follows the sort and filter you see</span>
+                    <button type="button" id="exportProjectsXlsxBtn" title="Download this table as an Excel file">Export to Excel (.xlsx)</button>
+                </div>
                 <table id="projectsTable">
                     <thead>
                         <tr>
@@ -369,7 +399,7 @@
                     </div>
                     <div class="full">
                         <label>PIC (Person in Charge)</label>
-                        <div id="fPicGroup" class="lock" style="display:block; padding:14px;"></div>
+                        <div id="fPicGroup" class="lock checklist-group"></div>
                     </div>
                     <div class="full">
                         <label>Workload (1-5 per PIC initial)</label>
@@ -413,8 +443,15 @@
                 <!-- One card per PIC initial, populated in script -->
             </div>
 
-            <h2 style="margin-top: 35px;">Workload by PIC</h2>
-            <p class="section-subtitle">Sorted by workload — the initials at the top of the list carry the least, so they are the ones to allocate new projects to.</p>
+            <div class="table-heading">
+                <div class="heading-text">
+                    <h2>Workload by PIC</h2>
+                    <p class="section-subtitle">Sorted by workload — the initials at the top of the list carry the least, so they are the ones to allocate new projects to.</p>
+                </div>
+                <div class="heading-actions">
+                    <button type="button" id="exportWorkloadXlsxBtn" title="Download this table as an Excel file">Export to Excel (.xlsx)</button>
+                </div>
+            </div>
             <div class="table-responsive">
                 <table id="memberTable" border="1" style="width:100%; border-collapse: collapse;">
                     <thead>
@@ -497,6 +534,14 @@
         }
         function formatNumber(value) {
             return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value) || 0);
+        }
+        // One date reading everywhere: the table, the sort and the Excel export all use this.
+        function formatDate(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return String(value);
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
         }
         function formatPIC(pic) {
             if (!pic) return '';
@@ -583,7 +628,7 @@
             const group = scope.querySelector('#fPicGroup');
             const pics = Array.isArray(selected) ? selected : (selected ? [selected] : []);
             group.innerHTML = PIC_LIST.map(code =>
-                `<label style="display:inline-flex; align-items:center; gap:6px; margin:0 14px 6px 0; font-weight:500; color:var(--text-color);">
+                `<label>
                     <input type="checkbox" value="${esc(code)}" ${pics.includes(code) ? 'checked' : ''}> ${esc(code)}
                  </label>`
             ).join('');
@@ -785,6 +830,104 @@
                 dashboardSortColumn, dashboardSortDirection, formatMillions
             );
             window.Dashboard.renderSortIndicators(theadRow, dashboardSortColumn, dashboardSortDirection);
+            lastRenderedTable = {
+                title: 'Workload by PIC',
+                subtitle: 'Workload = total 1-5 points per PIC initial on each project. Active = points on projects that are not completed yet.',
+                columns: window.Dashboard.TABLE_COLUMNS.workload.map(col => col.label),
+                rows: lastMemberStats.map(member => window.Dashboard.TABLE_COLUMNS.workload.map(col => {
+                    const value = member[col.key];
+                    return value === null || value === undefined ? '' : String(value);
+                }))
+            };
+        }
+
+        // ---- export an on-screen table to Excel ----
+        // The tables are drawn in the browser, so the grid as shown (current filter and sort) is
+        // posted to POST /export/table.xlsx, which returns the same grid as a formatted sheet.
+        // One grid per table on this page: the projects table and the dashboard's PIC table.
+        let lastRenderedProjectTable = null;
+        let lastRenderedTable = null;
+
+        function currentSortLabel() {
+            const column = window.Dashboard.TABLE_COLUMNS.workload.find(col => col.key === dashboardSortColumn);
+            const label = column ? column.label : dashboardSortColumn;
+            return `Sorted by ${label} (${dashboardSortDirection === 'asc' ? 'ascending' : 'descending'}) · ${window.Dashboard.FILTERS[dashboardFilter] || 'All projects'}`;
+        }
+
+        function projectSortLabel() {
+            const headers = Array.from(document.querySelectorAll('#projectsTable th[data-sort]'));
+            const header = headers.find(th => th.getAttribute('data-sort') === sortKey);
+            const label = header ? header.textContent.trim() : sortKey;
+            return `Sorted by ${label} (${sortDir === 'asc' ? 'ascending' : 'descending'}) · ${allProjects.length} project${allProjects.length === 1 ? '' : 's'}`;
+        }
+
+        // Downloads one grid as .xlsx. `grid` is { title, subtitle, columns, rows }.
+        async function downloadTableXlsx(grid, sortLabel, button, fallbackName) {
+            const originalLabel = button ? button.textContent : '';
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Preparing…';
+            }
+
+            try {
+                if (!grid || !grid.rows.length) {
+                    showError('There is nothing in the table to export.');
+                    return;
+                }
+
+                const token = await getAccessToken();
+                if (!token) { window.location.href = '/login.html'; return; }
+
+                const response = await fetch(`${API_URL}/export/table.xlsx`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    body: JSON.stringify(Object.assign({}, grid, { sort: sortLabel }))
+                });
+
+                if (!response.ok) {
+                    const body = await response.json().catch(() => ({}));
+                    showError(`Could not export: ${body.error || response.status}`);
+                    return;
+                }
+
+                let filename = fallbackName;
+                const disposition = response.headers.get('Content-Disposition') || '';
+                const match = disposition.match(/filename="?([^";]+)"?/i);
+                if (match) filename = match[1];
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                showToast(`Exported ${grid.rows.length} rows to ${filename}`, 'success');
+            } catch (err) {
+                showError(`Could not export: ${err.message}`);
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalLabel;
+                }
+            }
+        }
+
+        function exportTableToXlsx() {
+            return downloadTableXlsx(
+                lastRenderedTable, currentSortLabel(),
+                document.getElementById('exportWorkloadXlsxBtn'), 'Workload-by-PIC.xlsx'
+            );
+        }
+
+        function exportProjectsToXlsx() {
+            return downloadTableXlsx(
+                lastRenderedProjectTable, projectSortLabel(),
+                document.getElementById('exportProjectsXlsxBtn'), 'Projects.xlsx'
+            );
         }
 
         function setDashboardFilter(filter) {
@@ -825,7 +968,7 @@
                         <td>${esc(project.client)}</td>
                         <td>${esc(project.location)}</td>
                         <td><span class="chip" data-progress="${esc(project.progress || '')}">${esc(project.progress || '-')}</span></td>
-                        <td>${project.start_date ? esc(new Date(project.start_date).toLocaleDateString()) : ''}</td>
+                        <td>${esc(formatDate(project.start_date))}</td>
                         <td>${formatNumber(contract)}</td>
                         <td>${formatNumber(paid)} (${pct}%)</td>
                         <td>${esc(formatPIC(project.pic))}</td>
@@ -840,6 +983,31 @@
                     </tr>
                 `;
             }).join('');
+
+            // The same grid as on screen, without the Actions column, kept for the Export button.
+            lastRenderedProjectTable = {
+                title: 'Projects',
+                subtitle: 'All projects — add, update and delete. Team member % shares are managed by an admin.',
+                columns: ['No.', 'Title', 'Client', 'Location', 'Progress', 'Start Date', 'Contract Value', 'Payment Paid', 'PIC', 'Workload', 'Status'],
+                rows: list.map((project, index) => {
+                    const contract = Number(project.contract_value) || 0;
+                    const paid = Number(project.payment_paid) || 0;
+                    const pct = contract > 0 ? ((paid / contract) * 100).toFixed(1) : '0.0';
+                    return [
+                        String(index + 1),
+                        project.title || '',
+                        project.client || '',
+                        project.location || '',
+                        project.progress || '',
+                        formatDate(project.start_date),
+                        formatNumber(contract),
+                        `${formatNumber(paid)} (${pct}%)`,
+                        formatPIC(project.pic),
+                        formatWorkloadDisplay(project.workload),
+                        statusOf(project).text
+                    ];
+                })
+            };
 
             tbody.querySelectorAll('button[data-edit]').forEach(btn => {
                 btn.addEventListener('click', () => openEditor(btn.getAttribute('data-edit')));
@@ -1043,6 +1211,8 @@
                 btn.addEventListener('click', () => setDashboardFilter(btn.dataset.filter));
             });
             document.querySelector('#memberTable thead tr').addEventListener('click', handleDashboardSort);
+            document.getElementById('exportWorkloadXlsxBtn').addEventListener('click', exportTableToXlsx);
+            document.getElementById('exportProjectsXlsxBtn').addEventListener('click', exportProjectsToXlsx);
             closeEditor(true); // the Update tab starts with no project picked
 
             // Both tabs' forms submit the same way; each one reads its own fields.

@@ -431,6 +431,164 @@ function exportFileName() {
   return `SIR-Projects-${stamp}.xlsx`;
 }
 
+// ---- On-screen table export ----
+// The dashboard tables (Workload by PIC on /pic.html, Workload & Earnings on /) are drawn in
+// the browser, so the page posts what it is showing and gets the same grid back as a sheet.
+// The cell text is exactly what the table displays; cells that are whole numbers (or a
+// "83%" reading) are written as numbers so they stay sortable and sum in Excel.
+const TABLE_EXPORT_MAX_ROWS = 5000;
+const TABLE_EXPORT_MAX_COLUMNS = 40;
+
+// Formats a table cell the way Excel should see it: whole numbers as numbers (so they sort
+// and sum), a "12.5%" reading as a real percentage, everything else as plain text.
+function tableCellValue(text) {
+  const raw = String(text === null || text === undefined ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!raw) return '';
+  if (raw.length > 200) return `${raw.slice(0, 200)}…`;
+  const percent = /^(-?\d+(?:\.\d+)?)%$/.exec(raw);
+  if (percent) return { value: Number(percent[1]) / 100, percent: true };
+  if (/^-?\d+(?:\.\d+)?$/.test(raw)) return Number(raw);
+  return raw;
+}
+
+// What the page posted: { title, subtitle, columns, rows, sort } — cleaned, never trusted.
+function normaliseTableExport(body) {
+  const source = body && typeof body === 'object' ? body : {};
+  const clean = value => String(value === null || value === undefined ? '' : value).slice(0, 200);
+
+  const columns = (Array.isArray(source.columns) ? source.columns : [])
+    .slice(0, TABLE_EXPORT_MAX_COLUMNS)
+    .map(column => clean(typeof column === 'string' ? column : column && column.header))
+    .filter(header => header !== '');
+
+  const rows = (Array.isArray(source.rows) ? source.rows : [])
+    .slice(0, TABLE_EXPORT_MAX_ROWS)
+    .map(row => (Array.isArray(row) ? row : []).slice(0, columns.length));
+
+  if (!columns.length) return { error: 'The table has no columns to export.' };
+  if (!rows.length) return { error: 'The table is empty — nothing to export.' };
+
+  return {
+    title: clean(source.title) || 'Table',
+    subtitle: clean(source.subtitle),
+    sort: clean(source.sort),
+    columns,
+    rows
+  };
+}
+
+function tableFilePart(value) {
+  return String(value || 'Table').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Table';
+}
+
+async function buildTableWorkbook(table) {
+  const ExcelJS = require('exceljs');
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'SIR Project Tracker';
+  workbook.created = new Date();
+
+  const sheet = workbook.addWorksheet(tableFilePart(table.title).slice(0, 31), {
+    views: [{ state: 'frozen', ySplit: 1 }],
+    pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+  });
+
+  sheet.columns = table.columns.map((header, index) => ({
+    header,
+    key: `c${index}`,
+    width: Math.min(46, Math.max(12, header.length + 4))
+  }));
+
+  // A cell the page sent as a percentage ("0.0%") is written as a real 0-1 percentage value.
+  const percentCells = new Set();
+  table.rows.forEach((row, rowIndex) => {
+    sheet.addRow(row.map((cell, columnIndex) => {
+      const formatted = tableCellValue(cell);
+      if (formatted && typeof formatted === 'object') {
+        percentCells.add(`${rowIndex + 2}:${columnIndex + 1}`);
+        return formatted.value;
+      }
+      return formatted;
+    }));
+  });
+
+  // Header: the same dark bar the app's tables use.
+  const headerRow = sheet.getRow(1);
+  headerRow.height = 24;
+  headerRow.eachCell(cell => {
+    cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F2937' } };
+    cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+    cell.border = {
+      top: { style: 'thin', color: { argb: 'FF9CA3AF' } },
+      left: { style: 'thin', color: { argb: 'FF9CA3AF' } },
+      bottom: { style: 'thin', color: { argb: 'FF9CA3AF' } },
+      right: { style: 'thin', color: { argb: 'FF9CA3AF' } }
+    };
+  });
+
+  const lastRow = sheet.rowCount;
+  for (let rowNumber = 2; rowNumber <= lastRow; rowNumber++) {
+    const row = sheet.getRow(rowNumber);
+    row.eachCell({ includeEmpty: true }, (cell, columnNumber) => {
+      const isNumber = typeof cell.value === 'number';
+      cell.alignment = { vertical: 'middle', horizontal: isNumber ? 'right' : 'left' };
+      if (isNumber) {
+        // Whole counts stay integers; a percentage cell is shown as %, a fraction with decimals.
+        cell.numFmt = percentCells.has(`${rowNumber}:${columnNumber}`)
+          ? '0.0%'
+          : (Number.isInteger(cell.value) ? '0' : '#,##0.00');
+      }
+      cell.border = {
+        top: { style: 'hair', color: { argb: 'FFD1D5DB' } },
+        left: { style: 'hair', color: { argb: 'FFD1D5DB' } },
+        bottom: { style: 'hair', color: { argb: 'FFD1D5DB' } },
+        right: { style: 'hair', color: { argb: 'FFD1D5DB' } }
+      };
+    });
+    if (rowNumber % 2 === 1) {
+      row.eachCell({ includeEmpty: true }, cell => {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } };
+      });
+    }
+  }
+
+  // The filter covers the whole table, not just the header row.
+  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: lastRow, column: table.columns.length } };
+
+  // A note under the grid: where the numbers came from, and how the table was sorted.
+  const note = [table.subtitle, table.sort].filter(Boolean).join('  •  ');
+  if (note) {
+    const noteRow = sheet.getRow(lastRow + 2);
+    noteRow.getCell(1).value = note;
+    noteRow.getCell(1).font = { italic: true, size: 9, color: { argb: 'FF6B7280' } };
+  }
+
+  return workbook;
+}
+
+// POST /export/table.xlsx — any signed-in page posts the table it is showing and gets the
+// workbook back. The grid is whatever the page sends (it is on screen in front of the
+// caller already), so every role that can read a page can export that page's table.
+app.post('/export/table.xlsx', protect, express.json({ limit: '1mb' }), async (req, res) => {
+  try {
+    const table = normaliseTableExport(req.body);
+    if (table.error) return res.status(400).json({ error: table.error });
+
+    const workbook = await buildTableWorkbook(table);
+    const buffer = await workbook.xlsx.writeBuffer();
+
+    const stamp = exportFileName().replace(/^SIR-Projects-|\.xlsx$/g, '');
+    const fileName = `${tableFilePart(table.title)}-${stamp}.xlsx`;
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(Buffer.from(buffer));
+  } catch (error) {
+    console.error('POST /export/table.xlsx failed:', error.message);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // GET /projects/export.xlsx — the same rows the table shows, as a real workbook.
 // Registered before the static middleware so it is not shadowed by a file of that name.
 app.get('/projects/export.xlsx', protect, adminOnly, async (req, res) => {
@@ -454,7 +612,7 @@ app.get('/projects/export.xlsx', protect, adminOnly, async (req, res) => {
   }
 });
 
-module.exports = { app, buildProjectsWorkbook, projectToRow, projectStatus, EXPORT_COLUMNS };
+module.exports = { app, buildProjectsWorkbook, projectToRow, projectStatus, EXPORT_COLUMNS, buildTableWorkbook, normaliseTableExport, tableCellValue };
 
 if (require.main === module) {
   app.listen(PORT, () => {

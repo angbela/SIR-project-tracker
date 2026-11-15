@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* The colour tokens. Without this block every var(--...) below resolves to nothing,
+           so the page lost its dark colours - keep it first in the stylesheet. */
         :root {
             --bg-color: #0f172a;
             --container-bg: #1e293b;
@@ -21,79 +23,85 @@
             --danger: #ef4444;
             --success: #10b981;
         }
+        /* ==========================================================================
+           Same skin as pic.html: one shared stylesheet on both pages, so the header,
+           the tabs, the forms and the tables cannot drift apart.
+           ========================================================================== */
         * { box-sizing: border-box; }
         body {
-            font-family: 'Inter', sans-serif;
-            margin: 20px;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.5;
+            font-family: 'Inter', sans-serif; margin: 20px;
+            background-color: var(--bg-color); color: var(--text-color); line-height: 1.5;
         }
         .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background-color: var(--container-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-            overflow: hidden;
-            border: 1px solid var(--border-color);
+            max-width: 1400px; margin: 0 auto; background-color: var(--container-bg);
+            padding: 30px; border-radius: 12px; border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); overflow: hidden;
         }
         h1, h2 { color: #f8fafc; font-weight: 600; }
-        h1 { margin-top: 0; margin-bottom: 30px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        h1 { margin: 0; font-size: 1.7em; }
+        h2 { font-size: 1.15em; }
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center; gap: 15px;
+            flex-wrap: wrap; border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px; margin-bottom: 25px;
+        }
+        .page-header .page-subtitle { font-size: 0.85em; color: var(--text-muted); }
+        .page-header .who { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .role-chip {
+            font-size: 0.72em; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+            padding: 4px 10px; border-radius: 999px; background-color: var(--primary); color: white;
+        }
+        #user-email { font-weight: 500; }
+        button {
+            font-family: inherit; font-size: 0.95em; font-weight: 600; cursor: pointer;
+            padding: 10px 18px; border-radius: 6px; border: none;
+            background-color: var(--primary); color: white; transition: background-color 0.2s ease;
+        }
+        button:hover { background-color: var(--primary-hover); }
+        button.secondary { background-color: var(--border-color); color: var(--text-color); }
+        button.danger { background-color: var(--danger); }
+        button.small { padding: 6px 12px; font-size: 0.82em; }
+        button:disabled { opacity: 0.6; cursor: progress; }
+        label { display: block; font-size: 0.82em; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        input[type="text"], input[type="number"], input[type="date"], select, textarea {
+            width: 100%; padding: 10px; font-family: inherit; font-size: 0.95em;
+            color: var(--text-color); background-color: var(--input-bg);
+            border: 1px solid var(--border-color); border-radius: 6px;
+            color-scheme: dark;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus,
+        select:focus, textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        textarea { resize: vertical; min-height: 70px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .full { grid-column: 1 / -1; }
+        .card {
+            background-color: var(--input-bg); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 20px; margin-bottom: 20px;
+        }
+        .lock {
+            border: 1px solid var(--border-color); border-radius: 8px;
+            background-color: var(--container-bg); padding: 14px;
+        }
+        /* Option boxes: PIC ticks and team-member shares sit in the same framed grid. */
         .checklist-group {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;
-            padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg);
+            padding: 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);
         }
-        .team-member-item { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
-        .team-member-item input[type="number"] { width: 60px; padding: 4px; }
+        .checklist-group label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.85em; font-weight: 600; color: var(--text-color); }
+        .team-member-item { display: flex; align-items: center; gap: 10px; margin-bottom: 0; }
+        .team-member-item span { font-weight: 600; font-size: 0.85em; min-width: 34px; color: var(--text-color); }
+        .team-member-item input[type="number"] { width: 70px; padding: 6px; }
         /* Workload: one 1-5 box per initial, no tickbox - the box alone says who is set. */
         .workload-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px;
-            padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg);
+            padding: 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);
         }
         .workload-item { display: flex; align-items: center; gap: 8px; }
         .workload-initial { font-weight: 600; font-size: 0.85em; color: var(--text-color); min-width: 34px; }
         .workload-item input[type="number"] { width: 62px; padding: 6px; }
         .full-width { grid-column: 1 / -1; }
-        .table-responsive {
-            width: 100%; overflow-x: auto; margin-top: 20px;
-            border: 1px solid var(--border-color); border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        form {
-            margin-bottom: 20px; padding: 25px; border: 1px solid var(--border-color);
-            border-radius: 8px; background-color: var(--container-bg);
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-        }
-        form label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-color); }
-        form input[type="text"], form input[type="number"], form input[type="date"], form select, form textarea {
-            width: 100%; padding: 12px; margin-bottom: 15px;
-            border: 1px solid var(--border-color); border-radius: 6px;
-            background-color: var(--input-bg); color: var(--text-color);
-            font-family: 'Inter', sans-serif;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            color-scheme: dark;
-        }
-        form input:focus, form select:focus, form textarea:focus {
-            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-        }
-        form textarea { resize: vertical; min-height: 100px; }
-        button {
-            background-color: var(--primary); color: white; padding: 12px 20px;
-            border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 500;
-            transition: background-color 0.2s, transform 0.1s;
-        }
-        button:hover { background-color: var(--primary-hover); }
-        button:active { transform: scale(0.98); }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid var(--border-color); padding: 12px 15px; text-align: left; }
-        th { background-color: var(--bg-color); cursor: pointer; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-        th:hover { background-color: #1e293b; color: var(--text-color); }
-        tbody tr { transition: background-color 0.2s; }
-        tbody tr:hover { background-color: rgba(255,255,255,0.05); }
-        .sort-indicator { margin-left: 5px; font-size: 0.8em; }
         .module-tabs { display: flex; gap: 10px; margin-bottom: 0; }
         .module-tab {
             padding: 12px 24px; background-color: var(--bg-color); border: 1px solid var(--border-color);
@@ -102,14 +110,50 @@
         }
         .module-tab:hover { background-color: #1e293b; color: var(--text-color); }
         .module-tab.active { background-color: var(--container-bg); color: var(--primary); border-top: 3px solid var(--primary); }
-        .module-content {
-            display: none; padding: 30px; border: 1px solid var(--border-color);
-            border-radius: 0 8px 8px 8px; background-color: var(--container-bg); margin-bottom: 30px;
-        }
+        .module-content { display: none; }
         .module-content.active { display: block; }
-        .update-selector { margin-bottom: 25px; padding-bottom: 25px; border-bottom: 1px solid var(--border-color); }
-        .update-selector select { font-size: 1.1em; font-weight: 600; border: 2px solid var(--primary); }
-        
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; }
+        .toolbar input[type="text"] { max-width: 380px; }
+        .notice {
+            font-size: 0.85em; color: var(--text-muted); background-color: rgba(245,158,11,0.12);
+            border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 10px 14px; margin-bottom: 18px;
+        }
+        .empty-state { font-size: 0.85em; color: var(--text-muted); font-style: italic; padding: 14px 2px; }
+        .table-responsive { width: 100%; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+        /* Export button sitting at the top right, just above the table's header row. */
+        .table-export-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 15px;
+            flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--border-color);
+        }
+        .table-export-bar .section-subtitle { margin: 0; }
+        .table-export-bar button { white-space: nowrap; }
+        .table-export-bar button:disabled { opacity: 0.6; cursor: progress; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.86em; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        th { background-color: #172033; color: var(--text-muted); font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+        th[data-sort], th[data-sort-by] { cursor: pointer; user-select: none; }
+        th:hover { color: var(--text-color); }
+        tbody tr { transition: background-color 0.2s; }
+        tr:hover td { background-color: rgba(255,255,255,0.03); }
+        .cell-wrap { min-width: 180px; word-wrap: break-word; white-space: normal; }
+        .chip {
+            font-size: 0.72em; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+            background-color: var(--border-color); color: var(--text-color); white-space: nowrap;
+        }
+        .chip[data-progress="Ongoing"] { background-color: #1d4ed8; color: white; }
+        .chip[data-progress="Finishing"] { background-color: #7c3aed; color: white; }
+        .chip[data-progress="Completed"] { background-color: #15803d; color: white; }
+        .chip[data-progress="On hold"] { background-color: #b45309; color: white; }
+        .chip.stale { background-color: var(--danger); color: white; }
+        .chip.fresh { background-color: var(--success); color: white; }
+        .row-actions { display: flex; gap: 6px; white-space: nowrap; }
+        .sort-indicator { margin-left: 5px; font-size: 0.8em; }
+        .section-subtitle { font-size: 0.85em; color: var(--text-muted); font-weight: 400; margin-top: 4px; }
+        .table-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+        .table-heading .heading-text { flex: 1 1 320px; }
+        .table-heading .heading-text h2 { margin-bottom: 4px; }
+        .table-heading .heading-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
         /* Toast Container */
         #toast-container {
             position: fixed; bottom: 20px; right: 20px; z-index: 9999;
@@ -192,182 +236,186 @@
         .progress-chip[data-progress="Completed"] { background-color: #15803d; color: white; }
         .progress-chip[data-progress="On hold"] { background-color: #b45309; color: white; }
         .progress-chip[data-progress="Not started"] { background-color: var(--border-color); color: var(--text-color); }
-        .section-subtitle { font-size: 0.85em; color: var(--text-muted); font-weight: 400; margin-top: 4px; }
-        #memberTable td, #memberTable th { font-size: 0.86em; }
-
-        .export-bar {
-            display: flex; justify-content: space-between; align-items: center; gap: 15px;
-            flex-wrap: wrap; margin-top: 15px;
-        }
-        #exportXlsxBtn { display: inline-flex; align-items: center; gap: 8px; }
-        #exportXlsxBtn:disabled { opacity: 0.6; cursor: progress; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Project Tracker</h1>
-        <div id="auth-status" style="display: flex; align-items: center; gap: 15px;">
-            <span id="user-email" style="font-weight: 500; color: var(--text-color);"></span>
-            <button id="logout-button" style="background-color: var(--danger);">Logout</button>
+        <div class="page-header">
+            <div>
+                <h1>Project Tracker</h1>
+                <div class="page-subtitle">All projects — add, update and delete.</div>
+            </div>
+            <div class="who" id="auth-status">
+                <span class="role-chip" id="role-chip">Admin</span>
+                <span id="user-email"></span>
+                <button class="danger" id="logout-button">Logout</button>
+            </div>
         </div>
 
         <section>
             <div class="module-tabs">
-                <button class="module-tab active" onclick="switchModule('add')">Add New Project</button>
-                <button class="module-tab" onclick="switchModule('update')">Update Project</button>
-                <button class="module-tab" onclick="switchModule('dashboard')">Dashboard</button>
+                <button type="button" class="module-tab active" data-module="add">Add New Project</button>
+                <button type="button" class="module-tab" data-module="update">Update Project</button>
+                <button type="button" class="module-tab" data-module="dashboard">Dashboard</button>
             </div>
 
             <!-- Module 1: Add Project -->
             <div id="addModule" class="module-content active">
-                <h2>Add New Project</h2>
+                <div class="notice">Add a project once; after that use Update Project or the Edit button on a row in All Projects.</div>
+                <div class="card">
+                <h2 style="margin-top:0;">New Project</h2>
                 <form id="addProjectForm">
-                    <div class="form-grid">
-                        <div>
-                            <label for="addTitle">Project Title (as per Contract):</label>
+                    <div class="grid">
+                        <div class="full">
+                            <label for="addTitle">Project Title (as per Contract)</label>
                             <input type="text" id="addTitle" required>
                         </div>
                         <div>
-                            <label for="addLocation">Location:</label>
+                            <label for="addLocation">Location</label>
                             <select id="addLocation" required onchange="handleLocationChange('add')">
                                 <!-- Populated from LOCATION_LIST in script -->
                             </select>
                         </div>
                         <div id="addCountryContainer" style="display: none;">
-                            <label for="addCountry">Country:</label>
+                            <label for="addCountry">Country</label>
                             <input type="text" id="addCountry" placeholder="e.g. Singapore">
                         </div>
                         <div>
-                            <label for="addCompanyType">Company:</label>
+                            <label for="addCompanyType">Company</label>
                             <select id="addCompanyType" onchange="handleCompanyTypeChange('add')">
                                 <!-- Populated from COMPANY_OPTIONS in script -->
                             </select>
                             <input type="text" id="addCompanyName" placeholder="Name of company (e.g. PT LAPI)" style="display: none; margin-top: 8px;">
                         </div>
                         <div>
-                            <label for="addClient">Client:</label>
+                            <label for="addClient">Client</label>
                             <input type="text" id="addClient" required>
                         </div>
                         <div>
-                            <label for="addType">Type:</label>
+                            <label for="addType">Type</label>
                             <select id="addType" required>
                                 <!-- Populated from PROJECT_TYPES in script -->
                             </select>
                         </div>
                         <div>
-                            <label for="addProgress">Progress:</label>
+                            <label for="addProgress">Progress</label>
                             <select id="addProgress" required>
                                 <!-- Populated from PROGRESS_OPTIONS in script -->
                             </select>
                         </div>
                         <div>
-                            <label for="addStartDate">Start Date:</label>
+                            <label for="addStartDate">Start Date</label>
                             <input type="date" id="addStartDate" required>
                         </div>
                         <div>
-                            <label for="addContractValue">Contract Value:</label>
+                            <label for="addContractValue">Contract Value</label>
                             <input type="number" id="addContractValue" required>
                         </div>
                         <div>
-                            <label for="addPaymentPaid">Payment Paid (amount):</label>
+                            <label for="addPaymentPaid">Payment Paid (amount)</label>
                             <input type="number" id="addPaymentPaid" required>
                         </div>
                         
                         <div class="full-width">
-                            <label>PIC (Person in Charge):</label>
+                            <label>PIC (Person in Charge)</label>
                             <div id="addPIC" class="checklist-group">
                                 <!-- Populated from PIC_LIST in script -->
                             </div>
                         </div>
 
                         <div class="full-width">
-                            <label>Team Members (Percentage):</label>
+                            <label>Team Members (Percentage)</label>
                             <div id="addTeamMembers" class="checklist-group">
                                 <!-- Will be populated in script -->
                             </div>
                         </div>
 
                         <div class="full-width">
-                            <label>Workload (1-5 per PIC initial):</label>
+                            <label>Workload (1-5 per PIC initial)</label>
                             <div id="addWorkload" class="workload-grid">
                                 <!-- Populated from PIC_LIST in script -->
                             </div>
                         </div>
 
                         <div class="full-width">
-                            <label for="addNotes">Notes:</label>
+                            <label for="addNotes">Notes</label>
                             <textarea id="addNotes"></textarea>
                         </div>
                     </div>
-                    <button type="submit">Add Project</button>
+                    <div style="display:flex; gap:10px; margin-top:18px; align-items:center;">
+                        <button type="submit">Add Project</button>
+                    </div>
                 </form>
+                </div>
             </div>
 
-            <!-- Module 2: Update Project -->
+            <!-- Module 2: Update Project. A project is opened from the table's Edit button, or
+                 picked in the dropdown below. -->
             <div id="updateModule" class="module-content">
-                <h2>Update Project</h2>
-                <div class="update-selector">
-                    <label for="updateProjectSelect">Select Project to Update:</label>
-                    <select id="updateProjectSelect" onchange="loadProjectDataForUpdate()">
-                        <option value="">-- Choose a Project --</option>
+                <div class="toolbar">
+                    <select id="updateProjectSelect" style="max-width:420px;" onchange="loadProjectDataForUpdate()">
+                        <option value="">Select a project to update…</option>
                     </select>
+                    <span class="section-subtitle" id="updateHint">Or press Edit on a row in the All Projects table below.</span>
                 </div>
 
-                <form id="updateProjectForm" style="display: none;">
+                <div class="card" id="updateCard" hidden>
+                <h2 style="margin-top:0;">Update Project</h2>
+                <form id="updateProjectForm">
                     <input type="hidden" id="updateId">
-                    <div class="form-grid">
-                        <div>
-                            <label for="updateTitle">Project Title (as per Contract):</label>
+                    <div class="grid">
+                        <div class="full">
+                            <label for="updateTitle">Project Title (as per Contract)</label>
                             <input type="text" id="updateTitle" required>
                         </div>
                         <div>
-                            <label for="updateLocation">Location:</label>
+                            <label for="updateLocation">Location</label>
                             <select id="updateLocation" required onchange="handleLocationChange('update')">
                                 <!-- Will be populated from LOCATION_LIST in script -->
                             </select>
                         </div>
                         <div id="updateCountryContainer" style="display: none;">
-                            <label for="updateCountry">Country:</label>
+                            <label for="updateCountry">Country</label>
                             <input type="text" id="updateCountry" placeholder="e.g. Singapore">
                         </div>
                         <div>
-                            <label for="updateCompanyType">Company:</label>
+                            <label for="updateCompanyType">Company</label>
                             <select id="updateCompanyType" onchange="handleCompanyTypeChange('update')">
                                 <!-- Populated from COMPANY_OPTIONS in script -->
                             </select>
                             <input type="text" id="updateCompanyName" placeholder="Name of company (e.g. PT LAPI)" style="display: none; margin-top: 8px;">
                         </div>
                         <div>
-                            <label for="updateClient">Client:</label>
+                            <label for="updateClient">Client</label>
                             <input type="text" id="updateClient" required>
                         </div>
                         <div>
-                            <label for="updateType">Type:</label>
+                            <label for="updateType">Type</label>
                             <select id="updateType" required>
                                 <!-- Will be populated from PROJECT_TYPES in script -->
                             </select>
                         </div>
                         <div>
-                            <label for="updateProgress">Progress:</label>
+                            <label for="updateProgress">Progress</label>
                             <select id="updateProgress" required>
                                 <!-- Populated from PROGRESS_OPTIONS in script -->
                             </select>
                         </div>
                         <div>
-                            <label for="updateStartDate">Start Date:</label>
+                            <label for="updateStartDate">Start Date</label>
                             <input type="date" id="updateStartDate" required>
                         </div>
                         <div>
-                            <label for="updateContractValue">Contract Value:</label>
+                            <label for="updateContractValue">Contract Value</label>
                             <input type="number" id="updateContractValue" required>
                         </div>
                         <div>
-                            <label for="updatePaymentPaid">Payment Paid (amount):</label>
+                            <label for="updatePaymentPaid">Payment Paid (amount)</label>
                             <input type="number" id="updatePaymentPaid" required>
                         </div>
                         
                         <div class="full-width">
-                            <label>PIC (Person in Charge):</label>
+                            <label>PIC (Person in Charge)</label>
                             <div id="updatePIC" class="checklist-group">
                                 <!-- Will be populated in script -->
                             </div>
@@ -381,30 +429,29 @@
                         </div>
 
                         <div class="full-width">
-                            <label>Workload (1-5 per PIC initial):</label>
+                            <label>Workload (1-5 per PIC initial)</label>
                             <div id="updateWorkload" class="workload-grid">
                                 <!-- Populated from PIC_LIST in script -->
                             </div>
                         </div>
 
                         <div class="full-width">
-                            <label for="updateNotes">Notes:</label>
-                            <textarea id="updateNotes" rows="3" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
-                        </div>
-                        
-                        <div class="full-width">
-                            <button type="submit" style="background-color: var(--success);">Save Changes</button>
-                            <button type="button" onclick="cancelUpdate()" style="background-color: var(--border-color); color: var(--text-color); margin-left: 10px;">Cancel</button>
-                            <button type="button" id="deleteProjectBtn" onclick="deleteCurrentProject()" style="background-color: var(--danger); margin-left: 10px; display: none;">Delete Project</button>
+                            <label for="updateNotes">Notes</label>
+                            <textarea id="updateNotes"></textarea>
                         </div>
                     </div>
+                    <div style="display:flex; gap:10px; margin-top:18px; align-items:center;">
+                        <button type="submit">Save Changes</button>
+                        <button type="button" class="secondary" onclick="cancelUpdate()">Cancel</button>
+                    </div>
                 </form>
+                </div>
             </div>
 
             <!-- Module 3: Team Dashboard -->
             <div id="dashboardModule" class="module-content">
                 <h2>Team Dashboard</h2>
-                <p class="section-subtitle">Expected = contract value share. Earned = the same share of what the client has actually paid.</p>
+                <p class="section-subtitle">Expected = contract value share. Earned = the same share of what the client has actually paid. Workload = the total set per PIC initial on each project (1–5 points each).</p>
 
                 <div class="kpi-strip" id="dashboardKpis">
                     <!-- Populated in script -->
@@ -423,10 +470,18 @@
                     <!-- One card per team member, populated in script -->
                 </div>
 
-                <h2 style="margin-top: 35px;">Workload &amp; Earnings</h2>
-                <p class="section-subtitle">Sorted by money earned so far — the people at the top of the list have the least, so they are the ones to allocate new projects to.</p>
-                <div class="table-responsive">
-                    <table id="memberTable" border="1" style="width:100%; border-collapse: collapse;">
+                <div class="table-heading">
+                    <div class="heading-text">
+                        <h2>Workload &amp; Earnings</h2>
+                        <p class="section-subtitle">Sorted by money earned so far — the people at the top of the list have the least, so they are the ones to allocate new projects to.</p>
+                    </div>
+                </div>
+                <div class="table-responsive" style="margin-top:15px;">
+                    <div class="table-export-bar">
+                        <span class="section-subtitle">Click a column to sort · the export follows the sort and filter you see</span>
+                        <button type="button" id="exportMemberXlsxBtn" title="Download this table as an Excel file">Export to Excel (.xlsx)</button>
+                    </div>
+                    <table id="memberTable">
                         <thead>
                             <tr>
                                 <th data-sort-by="name">Member <span class="sort-indicator"></span></th>
@@ -445,12 +500,22 @@
             </div>
         </section>
         <section>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h2>All Projects</h2>
-                <input type="text" id="searchInput" placeholder="Search by Title, Client, Location, PIC..." style="width: 350px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background-color: var(--input-bg); color: var(--text-color);">
+            <div class="table-heading">
+                <div class="heading-text">
+                    <h2>All Projects</h2>
+                    <p class="section-subtitle">Every project in the tracker. Click a column to sort, or press Edit on a row.</p>
+                </div>
+            </div>
+            <div class="toolbar" style="margin-top:12px;">
+                <input type="text" id="searchInput" placeholder="Search by Title, Client, Location, PIC…">
+                <span class="section-subtitle" id="projectCount"></span>
             </div>
             <div class="table-responsive">
-                <table id="projectsTable" border="1" style="width:100%; border-collapse: collapse; font-size: 14px;">
+                <div class="table-export-bar">
+                    <span class="section-subtitle">Click a column to sort · the export follows the sort and filter you see</span>
+                    <button type="button" id="exportXlsxBtn" title="Download every project as a formatted workbook">Export to Excel (.xlsx)</button>
+                </div>
+                <table id="projectsTable">
                     <thead>
                         <tr>
                             <th>No.</th>
@@ -469,6 +534,7 @@
                             <th style="min-width: 150px;">Notes</th>
                             <th data-sort-by="modified_at">Last Modified <span class="sort-indicator"></span></th>
                             <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -476,10 +542,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="export-bar">
-                <span class="section-subtitle" id="exportHint">Exports every project, newest modified first, as a formatted .xlsx workbook.</span>
-                <button type="button" id="exportXlsxBtn">Export to Excel (.xlsx)</button>
-            </div>
+            <div class="empty-state" id="projectsEmptyState" hidden>No projects yet. Use the “Add New Project” tab to add the first one.</div>
         </section>
     </div>
 
@@ -542,7 +605,7 @@
             // Display user email
             const userEmailSpan = document.getElementById('user-email');
             if (userEmailSpan && session.user && session.user.email) {
-                userEmailSpan.textContent = `Logged in as: ${session.user.email}`;
+                userEmailSpan.textContent = session.user.email;
             }
             // Now that the session is ready, load the data (avoids an unauthenticated first request)
             fetchProjects();
@@ -794,61 +857,79 @@
             });
         }
 
+        // The Status chip: Completed, or "Up to date" / "Need update" from how long ago the
+        // project was touched. One reading for the table and the export.
+        function statusOf(project) {
+            if (project.progress === 'Completed') return { text: 'Completed', cls: 'fresh' };
+            const touched = project.modified_at || project.created_at;
+            if (!touched) return { text: 'Need update', cls: 'stale' };
+            const days = (new Date() - new Date(touched)) / (1000 * 60 * 60 * 24);
+            return days < 7 ? { text: 'Up to date', cls: 'fresh' } : { text: 'Need update', cls: 'stale' };
+        }
+
+        // One date reading everywhere: the table and the Excel export both use this.
+        function formatDate(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return String(value);
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+        }
+
         // Function to render projects table
         function renderProjectsTable(projectsToRender) {
             const projectsTableBody = document.querySelector('#projectsTable tbody');
             projectsTableBody.innerHTML = ''; // Clear existing table rows
 
+            const emptyState = document.getElementById('projectsEmptyState');
+            if (emptyState) emptyState.hidden = projectsToRender.length > 0;
+            const countLabel = document.getElementById('projectCount');
+            if (countLabel) {
+                countLabel.textContent = `${projectsToRender.length} of ${allProjects.length} projects`;
+            }
+
             projectsToRender.forEach((project, index) => {
                 const tableRow = document.createElement('tr');
-                
-                const contractVal = project.contract_value || 0;
-                const paidVal = project.payment_paid || 0;
-                const percent = contractVal > 0 ? ((paidVal / contractVal) * 100).toFixed(1) : 0;
+
+                const contractVal = Number(project.contract_value) || 0;
+                const paidVal = Number(project.payment_paid) || 0;
+                const percent = contractVal > 0 ? ((paidVal / contractVal) * 100).toFixed(1) : '0.0';
                 const modifiedAt = project.modified_at || project.created_at;
-
-                // Calculate Status
-                let statusText = "";
-                let statusColor = "";
-                const today = new Date();
-                const lastModDate = new Date(modifiedAt);
-                const diffTime = Math.abs(today - lastModDate);
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-                if (project.progress === 'Completed') {
-                    statusText = "Completed";
-                    statusColor = "#28a745"; // Green
-                } else if (diffDays < 7) {
-                    statusText = "Up to date";
-                    statusColor = "#007bff"; // Blue
-                } else {
-                    statusText = "Need update";
-                    statusColor = "#dc3545"; // Red
-                }
-
-                tableRow.style.cursor = 'pointer';
-                tableRow.onclick = () => editProject(project.id);
-                tableRow.title = "Click to update this project";
+                const status = statusOf(project);
 
                 tableRow.innerHTML = `
                     <td>${index + 1}</td>
-                    <td style="min-width: 200px; word-wrap: break-word; white-space: normal;">${esc(project.title)}</td>
+                    <td class="cell-wrap">${esc(project.title)}</td>
                     <td>${esc(project.location)}</td>
                     <td>${esc(project.company)}</td>
                     <td>${esc(project.client)}</td>
                     <td>${esc(project.type)}</td>
-                    <td>${esc(project.progress)}</td>
-                    <td>${project.start_date ? esc(new Date(project.start_date).toLocaleDateString()) : ''}</td>
+                    <td><span class="chip" data-progress="${esc(project.progress || '')}">${esc(project.progress || '-')}</span></td>
+                    <td>${esc(formatDate(project.start_date))}</td>
                     <td>${formatNumber(contractVal)}</td>
                     <td>${formatNumber(paidVal)} (${percent}%)</td>
                     <td>${esc(formatPICDisplay(project.pic))}</td>
                     <td>${esc(formatWorkloadDisplay(project.workload))}</td>
                     <td>${esc(formatTeamDisplay(project.team_members))}</td>
-                    <td style="min-width: 200px; word-wrap: break-word; white-space: normal;" title="${esc(project.notes)}">${esc(project.notes)}</td>
+                    <td class="cell-wrap" title="${esc(project.notes)}">${esc(project.notes)}</td>
                     <td>${modifiedAt ? esc(new Date(modifiedAt).toLocaleString()) : '-'}</td>
-                    <td style="font-weight: bold; color: ${statusColor};">${esc(statusText)}</td>
+                    <td><span class="chip ${status.cls}">${esc(status.text)}</span></td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="small" data-edit="${esc(project.id)}">Edit</button>
+                            <button type="button" class="small danger" data-delete="${esc(project.id)}">Delete</button>
+                        </div>
+                    </td>
                 `;
                 projectsTableBody.appendChild(tableRow);
+            });
+
+            // Actions live on their own buttons now, so a row is no longer one big click target.
+            projectsTableBody.querySelectorAll('button[data-edit]').forEach(btn => {
+                btn.addEventListener('click', () => editProject(btn.getAttribute('data-edit')));
+            });
+            projectsTableBody.querySelectorAll('button[data-delete]').forEach(btn => {
+                btn.addEventListener('click', () => deleteProject(btn.getAttribute('data-delete')));
             });
 
 
@@ -948,6 +1029,84 @@
                 dashboardSortColumn, dashboardSortDirection, formatMillions
             );
             window.Dashboard.renderSortIndicators(document.querySelector('#memberTable thead tr'), dashboardSortColumn, dashboardSortDirection);
+            lastRenderedMemberTable = {
+                title: 'Workload & Earnings',
+                subtitle: 'Expected = contract value share. Earned = the same share of what the client has paid.',
+                columns: window.Dashboard.TABLE_COLUMNS.money.map(col => col.label),
+                rows: members.map(member => window.Dashboard.TABLE_COLUMNS.money.map(col => {
+                    const value = member[col.key];
+                    if (col.key === 'paidRatio') return `${member.paidRatio.toFixed(0)}%`;
+                    if (col.key === 'name' || col.key === 'activeCount') return value === null || value === undefined ? '' : String(value);
+                    return formatMillions(value);
+                }))
+            };
+        }
+
+        // The dashboard table as it is on screen, kept for the Export button beside it.
+        let lastRenderedMemberTable = null;
+
+        function memberSortLabel() {
+            const column = window.Dashboard.TABLE_COLUMNS.money.find(col => col.key === dashboardSortColumn);
+            return `Sorted by ${column ? column.label : dashboardSortColumn} (${dashboardSortDirection === 'asc' ? 'ascending' : 'descending'}) · ${DASHBOARD_FILTERS[dashboardFilter] || 'All projects'}`;
+        }
+
+        async function exportMemberTableToXlsx() {
+            const button = document.getElementById('exportMemberXlsxBtn');
+            const originalLabel = button ? button.textContent : '';
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Preparing…';
+            }
+
+            try {
+                if (!lastRenderedMemberTable || !lastRenderedMemberTable.rows.length) {
+                    showToast('There is nothing in the table to export.', 'error');
+                    return;
+                }
+
+                const token = await getAccessToken();
+                if (!token) {
+                    showToast('Not logged in. Please log in again.', 'error');
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                const response = await fetch(`${API_URL}/export/table.xlsx`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    body: JSON.stringify(Object.assign({}, lastRenderedMemberTable, { sort: memberSortLabel() }))
+                });
+
+                if (!response.ok) {
+                    const body = await response.json().catch(() => ({}));
+                    showToast(`Could not export: ${body.error || response.status}`, 'error');
+                    return;
+                }
+
+                let filename = 'Workload-and-Earnings.xlsx';
+                const disposition = response.headers.get('Content-Disposition') || '';
+                const match = disposition.match(/filename="?([^";]+)"?/i);
+                if (match) filename = match[1];
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                showToast(`Exported ${lastRenderedMemberTable.rows.length} rows to ${filename}`, 'success');
+            } catch (err) {
+                showToast(`Could not export: ${err.message}`, 'error');
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = originalLabel;
+                }
+            }
         }
 
         function renderDashboard() {
@@ -972,28 +1131,33 @@
         }
 
         // Function to fetch projects and initialize rendering/sorting
+        // Tabs are keyed by data-module (same markup as the PIC page), so the tab you click
+        // is the tab that lights up, whatever order they are in.
         function switchModule(moduleName) {
-            document.querySelectorAll('.module-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.module-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-module') === moduleName);
+            });
             document.querySelectorAll('.module-content').forEach(content => content.classList.remove('active'));
-            
-            if (moduleName === 'add') {
-                document.querySelector('.module-tab:nth-child(1)').classList.add('active');
-                document.getElementById('addModule').classList.add('active');
-            } else if (moduleName === 'dashboard') {
-                document.querySelector('.module-tab:nth-child(3)').classList.add('active');
+
+            if (moduleName === 'dashboard') {
                 document.getElementById('dashboardModule').classList.add('active');
                 renderDashboard();
-            } else {
-                document.querySelector('.module-tab:nth-child(2)').classList.add('active');
+            } else if (moduleName === 'update') {
                 document.getElementById('updateModule').classList.add('active');
                 populateUpdateDropdown();
+            } else {
+                document.getElementById('addModule').classList.add('active');
             }
         }
+
+        document.querySelectorAll('.module-tab').forEach(tab => {
+            tab.addEventListener('click', () => switchModule(tab.getAttribute('data-module')));
+        });
 
         function populateUpdateDropdown() {
             const select = document.getElementById('updateProjectSelect');
             const currentValue = select.value;
-            select.innerHTML = '<option value="">-- Choose a Project --</option>';
+            select.innerHTML = '<option value="">Select a project to update…</option>';
             
             allProjects.forEach(project => {
                 const option = document.createElement('option');
@@ -1009,14 +1173,14 @@
             const form = document.getElementById('updateProjectForm');
             
             if (!projectId) {
-                form.style.display = 'none';
+                document.getElementById('updateCard').hidden = true;
                 return;
             }
 
             const project = allProjects.find(p => p.id == projectId);
             if (!project) return;
 
-            form.style.display = 'block';
+            document.getElementById('updateCard').hidden = false;
             document.getElementById('updateId').value = project.id;
             document.getElementById('updateTitle').value = project.title || '';
             const companyParts = parseCompanyValue(project.company);
@@ -1030,7 +1194,6 @@
             document.getElementById('updateContractValue').value = project.contract_value || 0;
             document.getElementById('updatePaymentPaid').value = project.payment_paid || 0;
             document.getElementById('updateNotes').value = project.notes || '';
-            document.getElementById('deleteProjectBtn').style.display = 'inline-block';
 
             // Populate Location Select
             const locSelect = document.getElementById('updateLocation');
@@ -1117,8 +1280,9 @@
 
         function cancelUpdate() {
             document.getElementById('updateProjectSelect').value = '';
-            document.getElementById('updateProjectForm').style.display = 'none';
-            document.getElementById('deleteProjectBtn').style.display = 'none';
+            document.getElementById('updateProjectForm').reset();
+            document.getElementById('updateId').value = '';
+            document.getElementById('updateCard').hidden = true;
         }
 
         // Handle Update Submit
@@ -1270,14 +1434,16 @@
             renderProjectsTable(sortedProjects);
         }
 
+        // Search covers everything the table shows, so a word you can see always finds its row.
         document.getElementById('searchInput').addEventListener('input', (e) => {
             const term = e.target.value.toLowerCase();
             filteredProjects = allProjects.filter(p => {
-                const titleStr = (p.title || '').toLowerCase();
-                const clientStr = (p.client || '').toLowerCase();
-                const locStr = (p.location || '').toLowerCase();
-                const picStr = formatPICDisplay(p.pic).toLowerCase();
-                return titleStr.includes(term) || clientStr.includes(term) || locStr.includes(term) || picStr.includes(term);
+                const haystack = [
+                    p.title, p.client, p.location, p.company, p.type, p.progress,
+                    formatPICDisplay(p.pic), formatWorkloadDisplay(p.workload),
+                    formatTeamDisplay(p.team_members), p.notes
+                ];
+                return haystack.some(value => String(value || '').toLowerCase().includes(term));
             });
             sortAndRenderProjects(currentSortColumn, currentSortDirection);
         });
@@ -1411,6 +1577,38 @@
 
 
         // Function to delete the currently selected project in the update module
+        // Delete from a row's own button: same request as deleteCurrentProject(), but the id
+        // comes from the button instead of the update form.
+        async function deleteProject(id) {
+            if (!id) return;
+            const project = allProjects.find(p => String(p.id) === String(id));
+            const name = project && project.title ? `"${project.title}"` : 'this project';
+            if (!confirm(`Delete ${name}? This cannot be undone.`)) return;
+
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                showToast('Not logged in. Please log in again.', 'error');
+                window.location.href = '/login.html';
+                return;
+            }
+            currentAccessToken = session.access_token;
+
+            const response = await fetch(`${API_URL}/projects/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${currentAccessToken}` }
+            });
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                showToast(`Could not delete project: ${body.error || response.status}`, 'error');
+                return;
+            }
+
+            // If that project was open in the update form, close the form with it.
+            if (document.getElementById('updateId').value === String(id)) cancelUpdate();
+            showToast('Project deleted successfully!', 'success');
+            fetchProjects(); // Refresh the list
+        }
+
         async function deleteCurrentProject() {
             const id = document.getElementById('updateId').value;
             if (!id) return;
@@ -1500,6 +1698,7 @@
         }
 
         document.getElementById('exportXlsxBtn').addEventListener('click', exportProjectsToXlsx);
+        document.getElementById('exportMemberXlsxBtn').addEventListener('click', exportMemberTableToXlsx);
 
         // Initial load of projects is triggered once the auth session is confirmed
         // (see the authentication check above).
